@@ -16,6 +16,7 @@ import {
   Check,
 } from 'lucide-react';
 import { TEA_BLENDS, TeaBlend } from '../data/blends';
+import { ThreeTeaStage } from './ThreeTeaStage';
 
 interface HeroBlendsStageProps {
   onAddToCart: (blend: TeaBlend) => void;
@@ -72,92 +73,25 @@ export const HeroBlendsStage: React.FC<HeroBlendsStageProps> = ({
     ['32px', '0px', '-28px']
   );
 
-  // --- Foreground Drifting Tea Leaves Macro ---
-  const leafMainOpacity = useTransform(
-    smoothProgress,
-    [0.24, 0.4, 0.62, 0.78],
-    [0, 0.55, 0.48, 0]
-  );
-  const leafMainX = useTransform(smoothProgress, [0.24, 0.78], ['-22vw', '24vw']);
-  const leafMainY = useTransform(smoothProgress, [0.24, 0.78], ['16vh', '-18vh']);
-  const leafMainRotate = useTransform(smoothProgress, [0.24, 0.78], [-22, 26]);
-  const leafMainScale = useTransform(smoothProgress, [0.24, 0.78], [0.85, 1.18]);
-
-  const leafSecOpacity = useTransform(
-    smoothProgress,
-    [0.32, 0.5, 0.72, 0.92],
-    [0, 0.35, 0.28, 0.18]
-  );
-  const leafSecX = useTransform(smoothProgress, [0.32, 0.92], ['18vw', '-12vw']);
-  const leafSecY = useTransform(smoothProgress, [0.32, 0.92], ['-10vh', '14vh']);
-  const leafSecRotate = useTransform(smoothProgress, [0.32, 0.92], [18, -16]);
-
-  // --- 35% -> 76%: 5 Tea Boxes Choreography (Cluster -> 3D Fan -> Land in Grid) ---
-  // Crossfade flying boxes out right as the interactive Blend Cards lock into place
-  const flyingLayerOpacity = useTransform(smoothProgress, [0, 0.72, 0.79], [1, 1, 0]);
-
-  // Sage (Col 1: pulls inward from left in hero, fans out, lands at x=0 in col 1)
-  const sageX = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], ['46%', '34%', '-8%', '0%']);
-  const sageY = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], ['0vh', '-4vh', '-10vh', '11vh']);
-  const sageRotate = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], [0, -2, -9, 0]);
-  const sageRotateY = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], [0, 6, 20, 0]);
-  const sageScale = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], [1, 1.04, 1.08, 0.82]);
-
-  // Clay (Col 2)
-  const clayX = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], ['22%', '16%', '-4%', '0%']);
-  const clayY = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], ['0vh', '-6vh', '-14vh', '11vh']);
-  const clayRotate = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], [0, -1, -4.5, 0]);
-  const clayRotateY = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], [0, 4, 12, 0]);
-  const clayScale = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], [0.96, 1.02, 1.08, 0.82]);
-
-  // Lavender (Col 3 - Center Hero Feature)
-  const lavenderX = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], ['0%', '0%', '0%', '0%']);
-  const lavenderY = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], ['-3vh', '-10vh', '-18vh', '11vh']);
-  const lavenderRotate = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], [0, -2, 0, 0]);
-  const lavenderRotateY = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], [0, 0, 0, 0]);
-  const lavenderScale = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], [1.14, 1.18, 1.22, 0.82]);
-
-  // Ochre (Col 4)
-  const ochreX = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], ['-22%', '-16%', '4%', '0%']);
-  const ochreY = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], ['0vh', '-6vh', '-14vh', '11vh']);
-  const ochreRotate = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], [0, 1, 4.5, 0]);
-  const ochreRotateY = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], [0, -4, -12, 0]);
-  const ochreScale = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], [0.96, 1.02, 1.08, 0.82]);
-
-  // Cobalt (Col 5)
-  const cobaltX = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], ['-46%', '-34%', '8%', '0%']);
-  const cobaltY = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], ['0vh', '-4vh', '-10vh', '11vh']);
-  const cobaltRotate = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], [0, 2, 9, 0]);
-  const cobaltRotateY = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], [0, -6, -20, 0]);
-  const cobaltScale = useTransform(smoothProgress, [0, 0.32, 0.54, 0.76], [1, 1.04, 1.08, 0.82]);
-
   // --- 66% to 100%: Landed Blend Cards Section ---
   const cardsHeaderOpacity = useTransform(smoothProgress, [0.64, 0.78], [0, 1]);
   const cardsHeaderY = useTransform(smoothProgress, [0.64, 0.78], ['24px', '0px']);
   const cardsGridOpacity = useTransform(smoothProgress, [0.68, 0.8], [0, 1]);
   const cardsGridY = useTransform(smoothProgress, [0.68, 0.82], ['38px', '0px']);
 
-  // Subtle mouse parallax in Hero
+  // Subtle mouse parallax for Hero typography
   const rawMouseX = useMotionValue(0);
-  const rawMouseY = useMotionValue(0);
   const mouseX = useSpring(rawMouseX, { stiffness: 90, damping: 24 });
-  const mouseY = useSpring(rawMouseY, { stiffness: 90, damping: 24 });
-
   const textParallaxX = useTransform(mouseX, [-0.5, 0.5], [8, -8]);
-  const stageRotateY = useTransform(mouseX, [-0.5, 0.5], [-3, 3]);
-  const stageRotateX = useTransform(mouseY, [-0.5, 0.5], [2, -2]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
     rawMouseX.set(nx);
-    rawMouseY.set(ny);
   };
 
   const handleMouseLeave = () => {
     rawMouseX.set(0);
-    rawMouseY.set(0);
   };
 
   // Interactive Blend Card state
@@ -194,69 +128,6 @@ export const HeroBlendsStage: React.FC<HeroBlendsStageProps> = ({
       setAddedId((curr) => (curr === blend.id ? null : curr));
     }, 1200);
   };
-
-  const flyingBoxes = [
-    {
-      id: 'sage-spring',
-      src: '/assets/box-sage.png',
-      alt: '01 // Sage & Spring loose-leaf tea box',
-      x: sageX,
-      y: sageY,
-      rotate: sageRotate,
-      rotateY: sageRotateY,
-      scale: sageScale,
-      delay: 0.05,
-      zIndex: 'z-10',
-    },
-    {
-      id: 'clay-spice',
-      src: '/assets/box-clay.png',
-      alt: '02 // Clay & Spice loose-leaf tea box',
-      x: clayX,
-      y: clayY,
-      rotate: clayRotate,
-      rotateY: clayRotateY,
-      scale: clayScale,
-      delay: 0.1,
-      zIndex: 'z-20',
-    },
-    {
-      id: 'wild-lavender',
-      src: '/assets/box-lavender.png',
-      alt: '03 // Wild Lavender brew guide tea box',
-      x: lavenderX,
-      y: lavenderY,
-      rotate: lavenderRotate,
-      rotateY: lavenderRotateY,
-      scale: lavenderScale,
-      delay: 0.16,
-      zIndex: 'z-30',
-    },
-    {
-      id: 'ochre-sun',
-      src: '/assets/box-ochre.png',
-      alt: '04 // Ochre Sun loose-leaf tea box',
-      x: ochreX,
-      y: ochreY,
-      rotate: ochreRotate,
-      rotateY: ochreRotateY,
-      scale: ochreScale,
-      delay: 0.1,
-      zIndex: 'z-20',
-    },
-    {
-      id: 'cobalt-night',
-      src: '/assets/box-cobalt.png',
-      alt: '05 // Cobalt Night loose-leaf tea box',
-      x: cobaltX,
-      y: cobaltY,
-      rotate: cobaltRotate,
-      rotateY: cobaltRotateY,
-      scale: cobaltScale,
-      delay: 0.05,
-      zIndex: 'z-10',
-    },
-  ];
 
   return (
     <section
@@ -373,74 +244,8 @@ export const HeroBlendsStage: React.FC<HeroBlendsStageProps> = ({
           </div>
         </motion.div>
 
-        {/* z-20: 5 Flying Tea Boxes (Hero cluster -> 3D Fan -> Land in Grid) */}
-        <motion.div
-          style={{
-            opacity: flyingLayerOpacity,
-            rotateY: stageRotateY,
-            rotateX: stageRotateX,
-            transformPerspective: 1400,
-          }}
-          className="pointer-events-none select-none absolute inset-x-0 bottom-[6.2rem] sm:bottom-[6.5rem] md:bottom-[7rem] z-20 px-5 sm:px-10 md:px-14"
-        >
-          <div className="max-w-[1400px] mx-auto grid grid-cols-5 gap-2 sm:gap-4 lg:gap-5 items-end">
-            {flyingBoxes.map((box) => (
-              <motion.div
-                key={box.id}
-                style={{
-                  x: box.x,
-                  y: box.y,
-                  rotate: box.rotate,
-                  rotateY: box.rotateY,
-                  scale: box.scale,
-                  transformPerspective: 1000,
-                }}
-                initial={{ opacity: 0, y: 36 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.9,
-                  delay: box.delay,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className={`flex justify-center ${box.zIndex}`}
-              >
-                <img
-                  src={box.src}
-                  alt={box.alt}
-                  className="w-[82%] sm:w-[76%] lg:w-[74%] max-w-[200px] h-auto object-contain drop-shadow-[0_22px_26px_rgba(19,42,31,0.18)]"
-                  draggable={false}
-                />
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* z-25: Foreground Drifting Tea Leaves Macro (35%–75% scroll) */}
-        <motion.img
-          src="/assets/tea-leaves-macro.png"
-          alt=""
-          aria-hidden="true"
-          style={{
-            opacity: leafMainOpacity,
-            x: leafMainX,
-            y: leafMainY,
-            rotate: leafMainRotate,
-            scale: leafMainScale,
-          }}
-          className="pointer-events-none select-none absolute top-[28vh] left-[28vw] w-[280px] sm:w-[380px] md:w-[460px] mix-blend-multiply z-20"
-        />
-        <motion.img
-          src="/assets/tea-leaves-macro.png"
-          alt=""
-          aria-hidden="true"
-          style={{
-            opacity: leafSecOpacity,
-            x: leafSecX,
-            y: leafSecY,
-            rotate: leafSecRotate,
-          }}
-          className="pointer-events-none select-none hidden md:block absolute bottom-[12vh] right-[8vw] w-[320px] mix-blend-multiply z-10"
-        />
+        {/* z-20: Three.js 3D WebGL Image-Layered Tea Box Stage */}
+        <ThreeTeaStage scrollYProgress={scrollYProgress} />
 
         {/* z-30: Hero Bottom Tagline + Primary CTA (fades out on scroll) */}
         <motion.div

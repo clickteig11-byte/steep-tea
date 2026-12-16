@@ -132,11 +132,14 @@ export const BrewRitualTimer: React.FC<BrewRitualTimerProps> = ({
               {TEA_BLENDS.map((blend) => {
                 const isSelected = blend.id === activeBlend.id;
                 return (
-                  <button
+                  <motion.button
                     key={blend.id}
                     type="button"
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 25 }}
                     onClick={() => onSelectBlend(blend.id)}
-                    className={`inline-flex items-center gap-2.5 px-4 py-2.5 font-sans text-[11px] font-medium uppercase tracking-[0.12em] border transition-all ${
+                    className={`inline-flex items-center gap-2.5 px-4 py-2.5 font-sans text-[11px] font-medium uppercase tracking-[0.12em] border transition-colors ${
                       isSelected
                         ? 'bg-[#132A1F] text-[#EFECE4] border-[#132A1F]'
                         : 'bg-transparent text-[#132A1F] border-[#132A1F]/20 hover:border-[#132A1F]/60'
@@ -147,7 +150,7 @@ export const BrewRitualTimer: React.FC<BrewRitualTimerProps> = ({
                       style={{ backgroundColor: blend.color }}
                     />
                     <span>{blend.name}</span>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -160,9 +163,10 @@ export const BrewRitualTimer: React.FC<BrewRitualTimerProps> = ({
                 </p>
                 <div className="inline-flex items-center border border-[#132A1F]/25">
                   {[1, 2, 3, 4].map((num) => (
-                    <button
+                    <motion.button
                       key={num}
                       type="button"
+                      whileTap={{ scale: 0.92 }}
                       onClick={() => setCups(num)}
                       className={`w-8 h-8 font-sans text-xs font-medium transition-colors ${
                         cups === num
@@ -171,7 +175,7 @@ export const BrewRitualTimer: React.FC<BrewRitualTimerProps> = ({
                       }`}
                     >
                       {num}
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               </div>
@@ -209,7 +213,13 @@ export const BrewRitualTimer: React.FC<BrewRitualTimerProps> = ({
           </div>
 
           {/* Right: Live Steep Countdown Ring */}
-          <div className="lg:col-span-5 flex flex-col items-center justify-center bg-[#EFECE4] border border-[#132A1F]/12 p-8 sm:p-10 rounded-sm shadow-[0_14px_34px_rgba(19,42,31,0.06)]">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 flex flex-col items-center justify-center bg-[#EFECE4] border border-[#132A1F]/12 p-8 sm:p-10 rounded-sm shadow-[0_14px_34px_rgba(19,42,31,0.06)]"
+          >
             <span
               className="px-3 py-1 font-sans text-[10px] font-medium uppercase tracking-[0.16em] mb-6"
               style={{
@@ -220,7 +230,15 @@ export const BrewRitualTimer: React.FC<BrewRitualTimerProps> = ({
               {activeBlend.number} // {activeBlend.name}
             </span>
 
-            <div className="relative w-52 h-52 flex items-center justify-center mb-6">
+            <motion.div
+              animate={isRunning ? { scale: [1, 1.02, 1] } : { scale: 1 }}
+              transition={
+                isRunning
+                  ? { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }
+                  : { duration: 0.3 }
+              }
+              className="relative w-52 h-52 flex items-center justify-center mb-6"
+            >
               <svg className="w-full h-full -rotate-90" viewBox="0 0 200 200">
                 <circle
                   cx="100"
@@ -255,11 +273,12 @@ export const BrewRitualTimer: React.FC<BrewRitualTimerProps> = ({
                     : activeBlend.brewGuide.infusions}
                 </span>
               </div>
-            </div>
+            </motion.div>
 
             <div className="flex items-center gap-3">
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.96 }}
                 onClick={() => {
                   if (secondsLeft === 0) {
                     setSecondsLeft(totalSeconds);
@@ -279,10 +298,11 @@ export const BrewRitualTimer: React.FC<BrewRitualTimerProps> = ({
                     <span>{secondsLeft === 0 ? 'STEEP AGAIN' : 'START TIMER'}</span>
                   </>
                 )}
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.92, rotate: -20 }}
                 onClick={() => {
                   setIsRunning(false);
                   setSecondsLeft(totalSeconds);
@@ -291,9 +311,9 @@ export const BrewRitualTimer: React.FC<BrewRitualTimerProps> = ({
                 className="p-3 border border-[#132A1F]/25 text-[#132A1F] hover:bg-[#132A1F]/10 transition-colors"
               >
                 <RotateCcw className="w-4 h-4" />
-              </button>
+              </motion.button>
             </div>
-          </div>
+          </motion.div>
         </div>
 
         {/* Scroll-Scrubbed Ritual Timeline */}

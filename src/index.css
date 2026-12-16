@@ -6,11 +6,11 @@
   html {
     background-color: #EAE4D8;
     color: #132A1F;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 

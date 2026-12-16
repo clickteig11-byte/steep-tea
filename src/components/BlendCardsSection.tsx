@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef, useState } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { Clock, Thermometer, Scale, CupSoda, RotateCw, Plus, Check } from 'lucide-react';
 import { TEA_BLENDS, TeaBlend } from '../data/blends';
 
@@ -12,6 +12,18 @@ export const BlendCardsSection: React.FC<BlendCardsSectionProps> = ({
   onAddToCart,
   onSelectForTimer,
 }) => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+
+  // Floating botanical tea-leaf parallax layers
+  const leafTopY = useTransform(scrollYProgress, [0, 1], ['-60px', '90px']);
+  const leafTopRotate = useTransform(scrollYProgress, [0, 1], [-8, 12]);
+  const leafBottomY = useTransform(scrollYProgress, [0, 1], ['80px', '-90px']);
+  const leafBottomRotate = useTransform(scrollYProgress, [0, 1], [10, -14]);
+
   const [flippedIds, setFlippedIds] = useState<Record<string, boolean>>({
     'wild-lavender': true, // Start with Wild Lavender flipped to echo the hero box
   });
@@ -43,18 +55,49 @@ export const BlendCardsSection: React.FC<BlendCardsSectionProps> = ({
   return (
     <section
       id="blends"
-      className="relative z-20 bg-[#EAE4D8] px-5 sm:px-10 md:px-14 py-20 sm:py-28 border-t border-[#132A1F]/10"
+      ref={sectionRef}
+      className="relative z-20 bg-[#EAE4D8] px-5 sm:px-10 md:px-14 py-20 sm:py-28 border-t border-[#132A1F]/10 overflow-hidden"
     >
-      <div className="max-w-[1400px] mx-auto">
-        {/* Section Header */}
+      {/* Floating tea-leaf macro parallax accents */}
+      <motion.img
+        src="/assets/tea-leaves-macro.png"
+        alt=""
+        aria-hidden="true"
+        style={{ y: leafTopY, rotate: leafTopRotate }}
+        className="pointer-events-none select-none hidden md:block absolute -top-12 -right-20 w-[340px] lg:w-[420px] opacity-35 mix-blend-multiply z-0"
+      />
+      <motion.img
+        src="/assets/tea-leaves-macro.png"
+        alt=""
+        aria-hidden="true"
+        style={{ y: leafBottomY, rotate: leafBottomRotate }}
+        className="pointer-events-none select-none hidden md:block absolute -bottom-16 -left-24 w-[320px] lg:w-[400px] opacity-30 mix-blend-multiply z-0"
+      />
+
+      <div className="relative z-10 max-w-[1400px] mx-auto">
+        {/* Section Header with Kinetic Editorial Serif Reveal */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
           <div>
-            <p className="font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-[#132A1F]/65 mb-3">
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-[#132A1F]/65 mb-3"
+            >
               01 // THE COLLECTION
-            </p>
-            <h2 className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-[#132A1F] tracking-[-0.02em] leading-[1.02]">
-              Five leaves, steeped to order.
-            </h2>
+            </motion.p>
+            <div className="overflow-hidden">
+              <motion.h2
+                initial={{ opacity: 0, y: '100%' }}
+                whileInView={{ opacity: 1, y: '0%' }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold text-[#132A1F] tracking-[-0.02em] leading-[1.02]"
+              >
+                Five leaves, steeped to order.
+              </motion.h2>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
@@ -72,7 +115,7 @@ export const BlendCardsSection: React.FC<BlendCardsSectionProps> = ({
           </div>
         </div>
 
-        {/* 5 Blend Cards Grid */}
+        {/* 5 Blend Cards Grid with Spring-Physics 3D Flip */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 sm:gap-6">
           {TEA_BLENDS.map((blend, index) => {
             const isFlipped = !!flippedIds[blend.id];
@@ -89,6 +132,7 @@ export const BlendCardsSection: React.FC<BlendCardsSectionProps> = ({
                   delay: index * 0.07,
                   ease: [0.22, 1, 0.36, 1],
                 }}
+                whileHover={{ y: -6 }}
                 className="perspective-1200 h-[430px] sm:h-[450px] cursor-pointer group"
                 onClick={() => toggleFlip(blend.id)}
                 role="button"
@@ -101,14 +145,20 @@ export const BlendCardsSection: React.FC<BlendCardsSectionProps> = ({
                   }
                 }}
               >
-                <div
-                  className={`relative w-full h-full preserve-3d transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    isFlipped ? 'rotate-y-180' : ''
-                  }`}
+                <motion.div
+                  animate={{ rotateY: isFlipped ? 180 : 0 }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 210,
+                    damping: 24,
+                    mass: 0.9,
+                  }}
+                  style={{ transformStyle: 'preserve-3d' }}
+                  className="relative w-full h-full"
                 >
                   {/* FRONT FACE — Matte Tea Box Aesthetic */}
                   <div
-                    className="absolute inset-0 backface-hidden rounded-sm p-6 flex flex-col justify-between shadow-[0_14px_30px_rgba(19,42,31,0.08)] group-hover:shadow-[0_20px_38px_rgba(19,42,31,0.14)] transition-shadow"
+                    className="absolute inset-0 backface-hidden rounded-sm p-6 flex flex-col justify-between shadow-[0_14px_30px_rgba(19,42,31,0.08)] group-hover:shadow-[0_22px_40px_rgba(19,42,31,0.15)] transition-shadow"
                     style={{
                       backgroundColor: blend.color,
                       color: blend.textColor,
@@ -309,7 +359,7 @@ export const BlendCardsSection: React.FC<BlendCardsSectionProps> = ({
                       </button>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               </motion.div>
             );
           })}

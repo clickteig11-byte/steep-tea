@@ -7,6 +7,8 @@ import {
   useTransform,
 } from 'framer-motion';
 
+const HERO_LETTERS = ['S', 'T', 'E', 'E', 'P', '.'];
+
 export const Hero: React.FC = () => {
   const heroRef = useRef<HTMLElement | null>(null);
 
@@ -15,26 +17,55 @@ export const Hero: React.FC = () => {
     offset: ['start start', 'end start'],
   });
 
-  // Scroll parallax transforms (60fps GPU-accelerated)
-  const textY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
-  const textScale = useTransform(scrollYProgress, [0, 1], [1, 0.94]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.25]);
+  // Scroll parallax transforms for editorial headline & CTA
+  const textY = useTransform(scrollYProgress, [0, 1], ['0%', '22%']);
+  const textScale = useTransform(scrollYProgress, [0, 1], [1, 0.93]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.2]);
 
-  const boxesY = useTransform(scrollYProgress, [0, 1], ['0%', '-12%']);
-  const boxesScale = useTransform(scrollYProgress, [0, 1], [1, 1.07]);
+  const ctaOpacity = useTransform(scrollYProgress, [0, 0.42], [1, 0]);
+  const ctaY = useTransform(scrollYProgress, [0, 0.42], ['0px', '22px']);
 
-  const ctaOpacity = useTransform(scrollYProgress, [0, 0.45], [1, 0]);
-  const ctaY = useTransform(scrollYProgress, [0, 0.45], ['0px', '20px']);
+  // Staggered depth parallax for the 5 separated tea boxes
+  // Center box (Lavender) lifts fastest; outer boxes fan outward
+  const sageY = useTransform(scrollYProgress, [0, 1], ['0%', '-7%']);
+  const sageX = useTransform(scrollYProgress, [0, 1], ['0px', '-32px']);
+  const sageRotate = useTransform(scrollYProgress, [0, 1], [0, -2.5]);
+  const sageScale = useTransform(scrollYProgress, [0, 1], [1, 1.02]);
 
-  // Subtle mouse parallax
+  const clayY = useTransform(scrollYProgress, [0, 1], ['0%', '-14%']);
+  const clayX = useTransform(scrollYProgress, [0, 1], ['0px', '-14px']);
+  const clayRotate = useTransform(scrollYProgress, [0, 1], [0, -1.2]);
+  const clayScale = useTransform(scrollYProgress, [0, 1], [1, 1.06]);
+
+  const lavenderY = useTransform(scrollYProgress, [0, 1], ['0%', '-24%']);
+  const lavenderRotate = useTransform(scrollYProgress, [0, 1], [0, -3.5]);
+  const lavenderScale = useTransform(scrollYProgress, [0, 1], [1, 1.12]);
+
+  const ochreY = useTransform(scrollYProgress, [0, 1], ['0%', '-14%']);
+  const ochreX = useTransform(scrollYProgress, [0, 1], ['0px', '14px']);
+  const ochreRotate = useTransform(scrollYProgress, [0, 1], [0, 1.2]);
+  const ochreScale = useTransform(scrollYProgress, [0, 1], [1, 1.06]);
+
+  const cobaltY = useTransform(scrollYProgress, [0, 1], ['0%', '-7%']);
+  const cobaltX = useTransform(scrollYProgress, [0, 1], ['0px', '32px']);
+  const cobaltRotate = useTransform(scrollYProgress, [0, 1], [0, 2.5]);
+  const cobaltScale = useTransform(scrollYProgress, [0, 1], [1, 1.02]);
+
+  // Subtle mouse parallax & tilt
   const rawMouseX = useMotionValue(0);
   const rawMouseY = useMotionValue(0);
   const mouseX = useSpring(rawMouseX, { stiffness: 90, damping: 24 });
   const mouseY = useSpring(rawMouseY, { stiffness: 90, damping: 24 });
 
-  const boxParallaxX = useTransform(mouseX, [-0.5, 0.5], [-10, 10]);
-  const boxParallaxY = useTransform(mouseY, [-0.5, 0.5], [-6, 6]);
-  const textParallaxX = useTransform(mouseX, [-0.5, 0.5], [5, -5]);
+  const textParallaxX = useTransform(mouseX, [-0.5, 0.5], [6, -6]);
+  const outerMouseX = useTransform(mouseX, [-0.5, 0.5], [-8, 8]);
+  const outerMouseY = useTransform(mouseY, [-0.5, 0.5], [-5, 5]);
+  const innerMouseX = useTransform(mouseX, [-0.5, 0.5], [-13, 13]);
+  const innerMouseY = useTransform(mouseY, [-0.5, 0.5], [-7, 7]);
+  const centerMouseX = useTransform(mouseX, [-0.5, 0.5], [-18, 18]);
+  const centerMouseY = useTransform(mouseY, [-0.5, 0.5], [-10, 10]);
+  const stageRotateY = useTransform(mouseX, [-0.5, 0.5], [-3, 3]);
+  const stageRotateX = useTransform(mouseY, [-0.5, 0.5], [2, -2]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -48,6 +79,84 @@ export const Hero: React.FC = () => {
     rawMouseX.set(0);
     rawMouseY.set(0);
   };
+
+  const boxes = [
+    {
+      id: 'sage-spring',
+      src: '/assets/box-sage.png',
+      alt: '01 // Sage & Spring loose-leaf tea box',
+      widthClass: 'w-[17.5%]',
+      offsetClass: '',
+      scrollY: sageY,
+      scrollX: sageX,
+      scrollRotate: sageRotate,
+      scrollScale: sageScale,
+      mX: outerMouseX,
+      mY: outerMouseY,
+      delay: 0.05,
+      zIndex: 'z-10',
+    },
+    {
+      id: 'clay-spice',
+      src: '/assets/box-clay.png',
+      alt: '02 // Clay & Spice loose-leaf tea box',
+      widthClass: 'w-[16.3%]',
+      offsetClass: '',
+      scrollY: clayY,
+      scrollX: clayX,
+      scrollRotate: clayRotate,
+      scrollScale: clayScale,
+      mX: innerMouseX,
+      mY: innerMouseY,
+      delay: 0.12,
+      zIndex: 'z-20',
+    },
+    {
+      id: 'wild-lavender',
+      src: '/assets/box-lavender.png',
+      alt: '03 // Wild Lavender brew guide tea box',
+      widthClass: 'w-[21.9%]',
+      offsetClass: '-translate-y-[8%]',
+      scrollY: lavenderY,
+      scrollX: 0,
+      scrollRotate: lavenderRotate,
+      scrollScale: lavenderScale,
+      mX: centerMouseX,
+      mY: centerMouseY,
+      delay: 0.18,
+      zIndex: 'z-30',
+    },
+    {
+      id: 'ochre-sun',
+      src: '/assets/box-ochre.png',
+      alt: '04 // Ochre Sun loose-leaf tea box',
+      widthClass: 'w-[16.0%]',
+      offsetClass: '',
+      scrollY: ochreY,
+      scrollX: ochreX,
+      scrollRotate: ochreRotate,
+      scrollScale: ochreScale,
+      mX: innerMouseX,
+      mY: innerMouseY,
+      delay: 0.12,
+      zIndex: 'z-20',
+    },
+    {
+      id: 'cobalt-night',
+      src: '/assets/box-cobalt.png',
+      alt: '05 // Cobalt Night loose-leaf tea box',
+      widthClass: 'w-[17.2%]',
+      offsetClass: '',
+      scrollY: cobaltY,
+      scrollX: cobaltX,
+      scrollRotate: cobaltRotate,
+      scrollScale: cobaltScale,
+      mX: outerMouseX,
+      mY: outerMouseY,
+      delay: 0.05,
+      zIndex: 'z-10',
+    },
+  ];
 
   return (
     <section
@@ -102,39 +211,82 @@ export const Hero: React.FC = () => {
           className="relative z-10 w-full flex justify-center items-center pointer-events-none select-none mb-[16vw] sm:mb-[12vw] md:mb-[10vw]"
         >
           <h1
-            className="font-serif font-extrabold text-[#132A1F] text-center leading-[0.82] tracking-[-0.04em] w-[92vw]"
+            aria-label="STEEP."
+            className="font-serif font-extrabold text-[#132A1F] text-center leading-[0.82] tracking-[-0.04em] w-[92vw] flex justify-center"
             style={{
               fontSize: 'clamp(4.8rem, 23.5vw, 24rem)',
             }}
           >
-            STEEP.
+            {HERO_LETTERS.map((char, i) => (
+              <motion.span
+                key={`${char}-${i}`}
+                initial={{ opacity: 0, y: 38 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.85,
+                  delay: 0.05 * i,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="inline-block"
+              >
+                {char}
+              </motion.span>
+            ))}
           </h1>
         </motion.div>
 
-        {/* z-20: Transparent PNG cutout overlapping the lower third of STEEP. */}
+        {/* z-20: 5 independently animated transparent PNG tea box layers */}
         <motion.div
           style={{
-            y: boxesY,
-            scale: boxesScale,
-            x: boxParallaxX,
-            translateY: boxParallaxY,
+            rotateY: stageRotateY,
+            rotateX: stageRotateX,
+            transformPerspective: 1400,
           }}
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
           className="pointer-events-none select-none absolute inset-x-0 bottom-[5.2rem] sm:bottom-[5.5rem] md:bottom-[5.5rem] z-20 flex justify-center"
         >
-          <img
-            src="/assets/fg-tea-boxes.png"
-            alt="Five STEEP loose-leaf tea boxes: Sage & Spring, Clay & Spice, Wild Lavender, Ochre Sun, and Cobalt Night"
-            className="w-[108vw] sm:w-[95vw] md:w-[90vw] max-w-[1400px] h-auto object-contain drop-shadow-[0_18px_24px_rgba(19,42,31,0.14)]"
-            draggable={false}
-          />
+          <div className="w-[104vw] sm:w-[90vw] md:w-[82vw] max-w-[1220px] flex items-end justify-center gap-[1.2%] sm:gap-[1.5%]">
+            {boxes.map((box) => (
+              <motion.div
+                key={box.id}
+                style={{
+                  y: box.scrollY,
+                  x: box.scrollX,
+                  rotate: box.scrollRotate,
+                  scale: box.scrollScale,
+                  translateX: box.mX,
+                  translateY: box.mY,
+                }}
+                initial={{ opacity: 0, y: 32 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.9,
+                  delay: box.delay,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                whileHover={{
+                  y: -14,
+                  scale: 1.05,
+                  transition: { type: 'spring', stiffness: 300, damping: 22 },
+                }}
+                className={`pointer-events-auto cursor-pointer ${box.widthClass} ${box.offsetClass} ${box.zIndex}`}
+              >
+                <img
+                  src={box.src}
+                  alt={box.alt}
+                  className="w-full h-auto object-contain drop-shadow-[0_18px_22px_rgba(19,42,31,0.16)]"
+                  draggable={false}
+                />
+              </motion.div>
+            ))}
+          </div>
         </motion.div>
 
         {/* z-30: Bottom serif tagline + primary CTA */}
         <motion.div
           style={{ opacity: ctaOpacity, y: ctaY }}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="relative z-30 flex flex-col items-center text-center px-5 mt-2"
         >
           <p className="font-serif text-xl sm:text-2xl md:text-[1.85rem] text-[#132A1F] tracking-[-0.01em] leading-snug">

@@ -1,5 +1,5 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Leaf, ShieldCheck, Sparkles } from 'lucide-react';
 import { DISCOVERY_SET, TEA_BLENDS } from '../data/blends';
 
@@ -7,20 +7,56 @@ interface DiscoverySectionProps {
   onAddDiscoverySet: () => void;
 }
 
+const DISCOVERY_BOXES = [
+  { src: '/assets/box-sage.png', alt: 'Sage & Spring', w: 'w-[18%]', yOffset: '0%' },
+  { src: '/assets/box-clay.png', alt: 'Clay & Spice', w: 'w-[17%]', yOffset: '0%' },
+  { src: '/assets/box-lavender.png', alt: 'Wild Lavender', w: 'w-[22.5%]', yOffset: '-8%' },
+  { src: '/assets/box-ochre.png', alt: 'Ochre Sun', w: 'w-[16.8%]', yOffset: '0%' },
+  { src: '/assets/box-cobalt.png', alt: 'Cobalt Night', w: 'w-[18%]', yOffset: '0%' },
+];
+
 export const DiscoverySection: React.FC<DiscoverySectionProps> = ({
   onAddDiscoverySet,
 }) => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+  const leafY = useTransform(scrollYProgress, [0, 1], ['50px', '-65px']);
+  const leafRotate = useTransform(scrollYProgress, [0, 1], [8, -10]);
+
   return (
-    <section className="relative z-20 bg-[#EAE4D8] px-5 sm:px-10 md:px-14 py-20 sm:py-28 border-t border-[#132A1F]/10">
-      <div className="max-w-[1400px] mx-auto">
+    <section
+      ref={sectionRef}
+      className="relative z-20 bg-[#EAE4D8] px-5 sm:px-10 md:px-14 py-20 sm:py-28 border-t border-[#132A1F]/10 overflow-hidden"
+    >
+      {/* Floating tea-leaf macro parallax accent */}
+      <motion.img
+        src="/assets/tea-leaves-macro.png"
+        alt=""
+        aria-hidden="true"
+        style={{ y: leafY, rotate: leafRotate }}
+        className="pointer-events-none select-none hidden lg:block absolute -bottom-16 -right-16 w-[300px] opacity-25 mix-blend-multiply z-0"
+      />
+
+      <div className="relative z-10 max-w-[1400px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center bg-[#EFECE4] border border-[#132A1F]/12 p-7 sm:p-12 md:p-14">
           <div className="lg:col-span-7">
             <p className="font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-[#132A1F]/65 mb-3">
               03 // COMPLETE COLLECTION
             </p>
-            <h2 className="font-serif text-4xl sm:text-5xl font-bold text-[#132A1F] tracking-[-0.02em] leading-[1.04] mb-4">
-              {DISCOVERY_SET.name}
-            </h2>
+            <div className="overflow-hidden mb-4">
+              <motion.h2
+                initial={{ opacity: 0, y: '100%' }}
+                whileInView={{ opacity: 1, y: '0%' }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                className="font-serif text-4xl sm:text-5xl font-bold text-[#132A1F] tracking-[-0.02em] leading-[1.04]"
+              >
+                {DISCOVERY_SET.name}
+              </motion.h2>
+            </div>
             <p className="font-sans text-sm sm:text-base text-[#132A1F]/75 max-w-xl leading-relaxed mb-8">
               All five single-origin loose-leaf infusions—from morning Sage &amp; Spring
               to late-night Cobalt Night—housed in UV-sealed matte cartons. 120+ total
@@ -58,20 +94,37 @@ export const DiscoverySection: React.FC<DiscoverySectionProps> = ({
             </div>
           </div>
 
+          {/* 5 Separated Box Layers with Staggered Hover & Reveal */}
           <div className="lg:col-span-5">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="bg-[#DFD8C8]/65 p-6 sm:p-8 flex items-center justify-center"
-            >
-              <img
-                src="/assets/fg-tea-boxes.png"
-                alt="Complete STEEP Five Leaves Tea Set"
-                className="w-full h-auto object-contain drop-shadow-[0_14px_20px_rgba(19,42,31,0.12)]"
-              />
-            </motion.div>
+            <div className="bg-[#DFD8C8]/65 p-6 sm:p-8 flex items-end justify-center gap-1.5 min-h-[240px]">
+              {DISCOVERY_BOXES.map((box, idx) => (
+                <motion.div
+                  key={box.alt}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{
+                    duration: 0.6,
+                    delay: idx * 0.06,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  whileHover={{
+                    y: -10,
+                    scale: 1.06,
+                    transition: { type: 'spring', stiffness: 320, damping: 22 },
+                  }}
+                  style={{ translateY: box.yOffset }}
+                  className={`${box.w} cursor-pointer`}
+                >
+                  <img
+                    src={box.src}
+                    alt={box.alt}
+                    className="w-full h-auto object-contain drop-shadow-[0_12px_16px_rgba(19,42,31,0.14)]"
+                    draggable={false}
+                  />
+                </motion.div>
+              ))}
+            </div>
           </div>
         </div>
 
